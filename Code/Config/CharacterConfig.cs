@@ -73,14 +73,17 @@ namespace Celeste.Mod.SkinModHelper {
                     config = BindCharacterConfig(target);
                 }
             }
-            if (target.Entity != config.lastEntity) {
-                config.lastEntity = target.Entity;
-                // Avoid multiple EntityTweaks works, make sure this target is the first of its entity. 
-                if (target is Sprite sprite && sprite == target.Entity?.Get<Sprite>())
-                    config.ParticleModifyRefresh();
+            if (target.Entity is Entity entity && config.lastEntity != entity) {
+                config.lastEntity = entity;
 
-                if (config.EntityTweaks != null)
-                    config.ValuesTweak(target.Entity, config.EntityTweaks, config.TweaksTEST);
+                // Avoid multiple EntityTweaks works, make sure this target is the first of its entity. 
+                if (target is Sprite sprite && sprite == entity.Get<Sprite>()) {
+                    config.ParticleModifyRefresh();
+                    
+                    if (config.EntityTweaks != null) {
+                        config.ValuesTweak(entity, config.EntityTweaks, config.TweaksTEST);
+                    }
+                }
             }
             return config;
         }
@@ -422,9 +425,6 @@ namespace Celeste.Mod.SkinModHelper {
             public List<Tweak> subTweaks { get; set; }
         }
 
-        private static List<Type> NotCloneList = new List<Type>() {
-            typeof(Image)
-        };
         public void ValuesTweak(object obj, List<Tweak> tweaks, bool TEST = false) {
             if (obj == null) {
                 return;
@@ -475,7 +475,7 @@ namespace Celeste.Mod.SkinModHelper {
                 object v = f.GetValue(obj);
                 if (t.subTweaks != null) {
                     // Clone it first before modify e.g ParticleType.
-                    if (!NotCloneList.Contains(f.FieldType)) {
+                    if (v is not Component) {
                         v = CloneMethod.Invoke(v, null);
                     }
 
@@ -535,5 +535,9 @@ namespace Celeste.Mod.SkinModHelper {
             }
         }
         #endregion
+
+        #region Method
+
+        #endregion 
     }
 }

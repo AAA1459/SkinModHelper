@@ -691,6 +691,7 @@ namespace Celeste.Mod.SkinModHelper {
             ILCursor cursor = new ILCursor(il);
 
             Vector2 ChangeHairOrigin(PlayerHair hair, int index) {
+                hair.StepPerSegment = new (0f, HairConfig.For(hair).HairOrigin.Y * 0.4f);
                 return index == 0 ? HairConfig.For(hair).BangsOrigin : HairConfig.For(hair).HairOrigin;
             }
 
