@@ -9,7 +9,7 @@ using MonoMod.Utils;
 using System.Linq;
 using System.IO;
 using System.Reflection;
-using Celeste.Mod.Helpers;
+using Microsoft.Xna.Framework.Graphics;
 
 using static Celeste.Mod.SkinModHelper.SkinsSystem;
 using static Celeste.Mod.SkinModHelper.PlayerSkinSystem;
@@ -24,6 +24,7 @@ namespace Celeste.Mod.SkinModHelper {
         internal const string _ConfigName = "skinConfig/CharacterConfig";
 
         internal static ConditionalWeakTable<Image, CharacterConfig> _Instance = new();
+        private static Dictionary<string, int> _ColorGradeMaxNum = new();
 
         public enum MaskModes {
             Red = 0, Green = 1, Blue = 2, Grayscale = 3
@@ -100,6 +101,19 @@ namespace Celeste.Mod.SkinModHelper {
                 LowStaminaFlashHair = true;
             }
         }
+        public static int GetColorGradeLimit(string fullDir) {
+            if (!_ColorGradeMaxNum.TryGetValue(fullDir, out int maxNum)) {
+                if (AssetExists<AssetTypeDirectory>(fullDir, out ModAsset dir2)) {
+                    maxNum = 2;
+                    foreach (ModAsset child in dir2.Children) {
+                        if (child.Type == typeof(Texture2D) && child.PathVirtual.StartsWith(fullDir + "dash", StringComparison.CurrentCultureIgnoreCase) && int.TryParse(child.PathVirtual.Substring(fullDir.Length + 4), out int i) && i > maxNum)
+                            maxNum = i;
+                    }
+                }
+                _ColorGradeMaxNum[fullDir] = maxNum;
+            }
+            return maxNum;
+        }
         #endregion
 
         #region Values 
@@ -111,8 +125,12 @@ namespace Celeste.Mod.SkinModHelper {
 
         /// <summary> uses when TintMaskWithHair is true </summary>
         internal Color effect_hairColor = Color.White;
+
         public string ColorGrade_Path;
+        public string ColorGrade_SubDir;
         public Atlas ColorGrade_Atlas;
+        public int? ColorGrade_Limit;
+
         public PlayerHair playerHair;
 
         public bool? HoldableFacingIsFront;

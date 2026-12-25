@@ -43,50 +43,51 @@ namespace Celeste.Mod.SkinModHelper {
                 }
             };
         }
-        public static HairConfig For(PlayerHair target) {
-            string rootPath = getAnimationRootPath(target.Sprite);
+        internal static HairConfig BindHairConfig(PlayerHair target) {
+            HairConfig config;
+            if (OldConfigCheck(target.Sprite, out string isOld)) {
+                config = new();
+                config.attached = target;
+                config.SourcePath = getAnimationRootPath(target.Sprite);
 
-            if (!_Instance.TryGetValue(target, out HairConfig config) || config.SourcePath != rootPath) {
-
-                if (OldConfigCheck(target.Sprite, out string isOld)) {
-                    config = new();
-                    config.attached = target;
-                    config.SourcePath = rootPath;
-
-                    string hairPath = $"{OtherskinConfigs[isOld].OtherSprite_ExPath}/characters/player/";
-                    if (GFX.Game.HasAtlasSubtextures(hairPath + "bangs")) {
-                        config.new_bangs = GFX.Game.GetAtlasSubtextures(hairPath + "bangs");
-                    }
-
-                    if (GFX.Game.HasAtlasSubtextures(hairPath + "hair"))
-                        config.new_hairs = GFX.Game.GetAtlasSubtextures(hairPath + "hair");
-
-                    if (target.Entity is Player) {
-                        config.oldHairColors = OtherskinOldConfig[isOld].HairColors ?? new();
-                        config.HairFlash = false;
-                        config.Old_BuildHairColors();
-                    }
-                } else {
-                    ModAsset asset = GetAssetOnSprite<AssetTypeYaml>(target.Sprite, _ConfigName);
-                    config = AssetIntoConfig<HairConfig>(asset) ?? new();
-                    config.Source = asset;
-                    config.attached = target;
-                    config.SourcePath = rootPath;
-
-                    if (GetTexturesOnSprite(target.Sprite, "bangs", out var textures) && textures[0].ToString() != "characters/player/bangs00")
-                        config.new_bangs = textures;
-                    if (GetTexturesOnSprite(target.Sprite, "hair", out var textures2) && textures2[0].ToString() != "characters/player/hair00")
-                        config.new_hairs = textures2;
-
-                    config.InitAttrsWithDashes();
+                string hairPath = $"{OtherskinConfigs[isOld].OtherSprite_ExPath}/characters/player/";
+                if (GFX.Game.HasAtlasSubtextures(hairPath + "bangs")) {
+                    config.new_bangs = GFX.Game.GetAtlasSubtextures(hairPath + "bangs");
                 }
-                target.Border = RGBA_IsMatch(config.OutlineColor) ? Calc.HexToColorWithAlpha(config.OutlineColor) : Color.Black;
-                config.lastDashes = GetDashCount(target.Entity, target.Sprite);
 
-                _Instance.AddOrUpdate(target, config);
+                if (GFX.Game.HasAtlasSubtextures(hairPath + "hair"))
+                    config.new_hairs = GFX.Game.GetAtlasSubtextures(hairPath + "hair");
+
+                if (target.Entity is Player) {
+                    config.oldHairColors = OtherskinOldConfig[isOld].HairColors ?? new();
+                    config.HairFlash = false;
+                    config.Old_BuildHairColors();
+                }
+            } else {
+                ModAsset asset = GetAssetOnSprite<AssetTypeYaml>(target.Sprite, _ConfigName);
+                config = AssetIntoConfig<HairConfig>(asset) ?? new();
+                config.Source = asset;
+                config.attached = target;
+                config.SourcePath = getAnimationRootPath(target.Sprite);
+
+                if (GetTexturesOnSprite(target.Sprite, "bangs", out var textures) && textures[0].ToString() != "characters/player/bangs00")
+                    config.new_bangs = textures;
+                if (GetTexturesOnSprite(target.Sprite, "hair", out var textures2) && textures2[0].ToString() != "characters/player/hair00")
+                    config.new_hairs = textures2;
+
+                config.InitAttrsWithDashes();
             }
-            if (target.Entity != config.lastEntity) {
-                config.lastEntity = target.Entity;
+            target.Border = RGBA_IsMatch(config.OutlineColor) ? Calc.HexToColorWithAlpha(config.OutlineColor) : Color.Black;
+            config.lastDashes = GetDashCount(target.Entity, target.Sprite);
+
+
+            config.LastCheckedSprite = target.Sprite;
+            _Instance.AddOrUpdate(target, config);
+            return config;
+        }
+        public static HairConfig For(PlayerHair target) {
+            if (!_Instance.TryGetValue(target, out HairConfig config) || !ReferenceEquals(config.LastCheckedSprite, target.Sprite)) {
+                config = BindHairConfig(target);
             }
             return config;
         }
@@ -96,9 +97,9 @@ namespace Celeste.Mod.SkinModHelper {
         public int? lastDashes;
 
         public PlayerHair attached;
-        private Entity lastEntity;
         private ModAsset Source;
         private string SourcePath;
+        private PlayerSprite LastCheckedSprite;
 
         internal bool _IsTrail;
         internal bool _IsDashTrail;

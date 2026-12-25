@@ -1,6 +1,5 @@
 using System;
 using System.Runtime.CompilerServices;
-using AsmResolver.PE.File;
 using MonoMod.ModInterop;
 using Monocle;
 using System.Collections.Generic;

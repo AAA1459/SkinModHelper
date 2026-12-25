@@ -213,8 +213,8 @@ namespace Celeste.Mod.SkinModHelper {
         }
         public override Dictionary<string, string> Settings { get => smh_Settings.FreeCollocations_OtherExtra; }
 
-        public Dictionary<string, (Atlas, string, string)> PathSpriteId = new();
-        public Dictionary<string, (Atlas, string, string)> PathStaticSpriteId = new();
+        public Dictionary<(string, string), (Atlas, string, string)> PathSpriteId = new();
+        public Dictionary<(string, string), (Atlas, string, string)> PathStaticSpriteId = new();
 
         public Dictionary<string, string> SkinIdPath = new(StringComparer.OrdinalIgnoreCase);
         #endregion
@@ -222,9 +222,9 @@ namespace Celeste.Mod.SkinModHelper {
         #region Record / Combine
         public void AddSpriteInfo(string storageId, Atlas atlas, string orig_path, bool isStatic = true) {
             if (isStatic)
-                PathStaticSpriteId[atlas.RelativeDataPath + orig_path] = new(atlas, orig_path, storageId);
+                PathStaticSpriteId[(atlas.RelativeDataPath, orig_path)] = new(atlas, orig_path, storageId);
             else
-                PathSpriteId[atlas.RelativeDataPath + orig_path] = new(atlas, orig_path, storageId);
+                PathSpriteId[(atlas.RelativeDataPath, orig_path)] = new(atlas, orig_path, storageId);
         }
 
         public static List<(string, Atlas, string, bool)> SpriteInfo = new() {
@@ -310,7 +310,7 @@ namespace Celeste.Mod.SkinModHelper {
             if (atlas == null || !Active)
                 return orig_path;
 
-            if ((numberSet ? PathSpriteId : PathStaticSpriteId).TryGetValue(atlas.RelativeDataPath + orig_path, out var tuple)) {
+            if ((numberSet ? PathSpriteId : PathStaticSpriteId).TryGetValue((atlas.RelativeDataPath, orig_path), out var tuple)) {
 
                 string skinId = GetCurrentSkin(tuple.Item3);
                 if (SkinIdPath.TryGetValue(skinId, out string path2))

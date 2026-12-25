@@ -12,7 +12,6 @@ using System.Reflection;
 using Mono.Cecil.Cil;
 using System.Collections.Generic;
 using System.Linq;
-using Microsoft.Build.Framework;
 
 namespace Celeste.Mod.SkinModHelper {
     [Tracked(false)]

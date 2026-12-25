@@ -428,7 +428,6 @@ namespace Celeste.Mod.SkinModHelper {
         #endregion
 
         #region ColorGrade... or shader stuff
-        private static Dictionary<string, int> _ColorGradeMaxNum = new();
         private static void PlayerHairRenderHook_ColorGrade(On.Celeste.PlayerHair.orig_Render orig, PlayerHair self) {
             CharacterConfig config = CharacterConfig.For(self.Sprite);
 
@@ -453,10 +452,11 @@ namespace Celeste.Mod.SkinModHelper {
 
                 config.ColorGrade_Atlas = atlas;
                 config.ColorGrade_Path = path;
+                config.ColorGrade_SubDir = path;
             }
 
-            string dir = getAnimationRootPath(path);
-            int maxNum = getCGLimit(atlas.RelativeDataPath + dir);
+            string dir = config.ColorGrade_SubDir;
+            int maxNum = config.ColorGrade_Limit ??= CharacterConfig.GetColorGradeLimit(atlas + dir);
             if (maxNum == 0)
                 goto goto_one;
 
@@ -566,9 +566,9 @@ namespace Celeste.Mod.SkinModHelper {
 
             if (config.ColorGradingSuchAsPlayer) {
                 Atlas atlas = config.ColorGrade_Atlas ??= (SpriteDataCache.TryGetValue(self, out var data) && data.Count < 1) ? GFX.Game : (data[0] as Atlas);
-                string dir = config.ColorGrade_Path = config.ColorGrade_Path is null ? getAnimationRootPath(self, "idle") + "ColorGrading/" : getAnimationRootPath(config.ColorGrade_Path);
+                string dir = config.ColorGrade_SubDir ??= getAnimationRootPath(self, "idle") + "ColorGrading/";
+                int maxNum = config.ColorGrade_Limit ??= CharacterConfig.GetColorGradeLimit(atlas + dir);
 
-                int maxNum = getCGLimit(atlas.RelativeDataPath + dir);
                 if (maxNum > 0) {
                     int dashes;
                     if (player.OverrideHairColor == Player.UsedHairColor)
@@ -592,23 +592,6 @@ namespace Celeste.Mod.SkinModHelper {
                 }
             }
         }
-        private static int getCGLimit(string fullDir) {
-            if (!_ColorGradeMaxNum.TryGetValue(fullDir, out int maxNum)) {
-                if (AssetExists<AssetTypeDirectory>(fullDir, out ModAsset dir2)) {
-                    maxNum = 2;
-                    foreach (ModAsset child in dir2.Children) {
-                        if (child.Type == typeof(Texture2D) && child.PathVirtual.StartsWith(fullDir + "dash", StringComparison.CurrentCultureIgnoreCase) && int.TryParse(child.PathVirtual.Substring(fullDir.Length + 4), out int i) && i > maxNum)
-                            maxNum = i;
-                    }
-                }
-                _ColorGradeMaxNum[fullDir] = maxNum;
-            }
-            return maxNum;
-        }
-
-
-
-
         #endregion
 
         #region ColorGrade Other

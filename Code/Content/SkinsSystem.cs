@@ -619,7 +619,7 @@ namespace Celeste.Mod.SkinModHelper {
             }
             if (type is Sprite sprite) {
                 if (SpriteDataCache.TryGetValue(sprite, out var data) && data.Count > 2) {
-                    return $"{data[1] ?? data[2]}";
+                    return (data[1] ?? data[2]) as string ?? "";
                 }
                 return getAnimationRootPath($"{(sprite.Has("idle") ? sprite.GetFrame("idle", 0) : sprite.Texture ?? sprite.Animations.Values.FirstOrDefault()?.Frames?.FirstOrDefault())}");
             }
