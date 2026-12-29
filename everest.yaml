@@ -1,5 +1,5 @@
 - Name: SkinModHelperPlus
-  Version: 0.17.13
+  Version: 0.17.14
   DLL: Code/bin/SkinModHelperPlus.dll
   Dependencies:
     - Name: Everest
