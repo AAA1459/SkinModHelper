@@ -456,7 +456,7 @@ namespace Celeste.Mod.SkinModHelper {
             }
 
             string dir = config.ColorGrade_SubDir;
-            int maxNum = config.ColorGrade_Limit ??= CharacterConfig.GetColorGradeLimit(atlas + dir);
+            int maxNum = config.ColorGrade_Limit ??= CharacterConfig.GetColorGradeLimit(atlas.RelativeDataPath + dir);
             if (maxNum == 0)
                 goto goto_one;
 
@@ -567,7 +567,7 @@ namespace Celeste.Mod.SkinModHelper {
             if (config.ColorGradingSuchAsPlayer) {
                 Atlas atlas = config.ColorGrade_Atlas ??= (SpriteDataCache.TryGetValue(self, out var data) && data.Count < 1) ? GFX.Game : (data[0] as Atlas);
                 string dir = config.ColorGrade_SubDir ??= getAnimationRootPath(self, "idle") + "ColorGrading/";
-                int maxNum = config.ColorGrade_Limit ??= CharacterConfig.GetColorGradeLimit(atlas + dir);
+                int maxNum = config.ColorGrade_Limit ??= CharacterConfig.GetColorGradeLimit(atlas.RelativeDataPath + dir);
 
                 if (maxNum > 0) {
                     int dashes;
